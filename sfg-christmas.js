@@ -1,4 +1,4 @@
-/* Soul Food Gospel Radio - Christmas add-on (snow, twinkling lights, greeting).
+/* Soul Food Gospel Radio - Christmas add-on (snow, twinkling lights, scrolling greeting bar).
    Works on the Squarespace site and the Soul Player app.
    Shows automatically from 1 Dec to 6 Jan, then switches itself off. */
 (function () {
@@ -7,7 +7,9 @@
   if (!inSeason && !/[?&]xmas=1/.test(location.search)) return;
   if (window.__sfgXmas) return; window.__sfgXmas = true;
 
-  var me = document.currentScript, greetTop = (me && me.getAttribute('data-top')) || '46';
+  var me = document.currentScript;
+  var MSG = (me && me.getAttribute('data-msg')) || 'Wishing You a Merry Christmas and a Great Start to 2027';
+  var BAR = 34;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var GOLD = '#E2B649', RED = '#76191A';
 
@@ -21,13 +23,19 @@
       '#sfgx-lights svg{width:100%;height:100%;display:block;overflow:visible}' +
       '.sfgx-b{animation:sfgxTw 2.4s ease-in-out infinite}' +
       '@keyframes sfgxTw{0%,100%{opacity:1}50%{opacity:.35}}' +
-      '#sfgx-hi{position:fixed;left:50%;top:' + greetTop + 'px;transform:translate(-50%,-20px);opacity:0;z-index:2147483002;' +
-      'background:rgba(8,6,6,.92);color:#fff;border:1px solid ' + GOLD + ';border-radius:999px;padding:10px 18px 10px 14px;' +
-      'font:600 15px/1.2 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;align-items:center;gap:10px;' +
-      'box-shadow:0 8px 30px rgba(0,0,0,.45);transition:all .6s cubic-bezier(.2,.9,.2,1);cursor:pointer;max-width:92vw}' +
-      '#sfgx-hi.on{transform:translate(-50%,0);opacity:1}' +
-      '#sfgx-hi b{color:' + GOLD + ';font-weight:800}' +
-      '#sfgx-hi .x{opacity:.6;font-size:18px;line-height:1;margin-left:4px}' +
+      '#sfgx-bar{position:fixed;top:0;left:0;right:0;height:' + BAR + 'px;z-index:2147483002;overflow:hidden;' +
+      'background:linear-gradient(180deg,#8a1e20,' + RED + ');border-bottom:2px solid ' + GOLD + ';box-shadow:0 2px 10px rgba(0,0,0,.35)}' +
+      '#sfgx-track{display:flex;width:max-content;height:100%;align-items:center;animation:sfgxScroll var(--sfgx-dur,40s) linear infinite;will-change:transform}' +
+      '#sfgx-track span{display:inline-flex;align-items:center;gap:22px;padding-right:22px;white-space:nowrap;color:#fff;' +
+      'font:700 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.02em}' +
+      '#sfgx-track b{color:' + GOLD + ';font-weight:800}' +
+      '#sfgx-track svg{width:15px;height:14px;flex:none}' +
+      '@keyframes sfgxScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}' +
+      '#sfgx-lights{top:' + BAR + 'px !important}' +
+      'html.sfgx-push body{padding-top:' + BAR + 'px !important}' +
+      'html.sfgx-push #header,html.sfgx-push header.header{top:' + BAR + 'px !important}' +
+      '@media (max-width:600px){#sfgx-track span{font-size:13px;gap:16px;padding-right:16px}}' +
+      '@media (prefers-reduced-motion: reduce){#sfgx-track{animation:none}}' +
       '@media (prefers-reduced-motion: reduce){.sfgx-b{animation:none}}';
     document.head.appendChild(css);
 
@@ -72,17 +80,21 @@
       })(0);
     }
 
-    /* greeting, once per visit */
-    var seen = false; try { seen = sessionStorage.getItem('sfgxHi') === '1'; } catch (e) {}
-    if (!seen) {
-      var hi = document.createElement('div'); hi.id = 'sfgx-hi'; hi.setAttribute('role', 'status');
-      hi.innerHTML = '<span aria-hidden="true">🎄</span><span><b>Merry Christmas</b> from Soul Food Gospel Radio</span><span class="x" aria-label="Close">×</span>';
-      document.body.appendChild(hi);
-      var close = function () { hi.classList.remove('on'); setTimeout(function () { hi.remove(); }, 700); };
-      hi.addEventListener('click', close);
-      setTimeout(function () { hi.classList.add('on'); }, 900);
-      setTimeout(close, 9000);
-      try { sessionStorage.setItem('sfgxHi', '1'); } catch (e) {}
+    /* scrolling greeting bar */
+    var heart = '<svg viewBox="0 0 24 22" aria-hidden="true"><path fill="' + GOLD + '" d="M12 21.5 1.8 11.4A6 6 0 0 1 12 3.3a6 6 0 0 1 10.2 8.1z"/></svg>';
+    var bar = document.createElement('div'); bar.id = 'sfgx-bar'; bar.setAttribute('role', 'marquee'); bar.setAttribute('aria-label', MSG);
+    var item = '<span><b>' + MSG.replace(/</g, '&lt;') + '</b>' + heart + 'Soul Food Gospel Radio' + heart + '</span>';
+    var track = document.createElement('div'); track.id = 'sfgx-track';
+    bar.appendChild(track); document.body.appendChild(bar);
+    function build() {
+      // repeat enough copies to fill twice the screen width, then scroll by half for a seamless loop
+      track.innerHTML = item; var w = track.firstChild.offsetWidth || 600;
+      var copies = Math.max(2, Math.ceil(innerWidth / w)) * 2, html = '';
+      for (var c = 0; c < copies; c++) html += item;
+      track.innerHTML = html;
+      track.style.setProperty('--sfgx-dur', Math.round((w * copies / 2) / 70) + 's');
     }
+    build(); addEventListener('resize', build);
+    document.documentElement.classList.add('sfgx-push');
   });
 })();
