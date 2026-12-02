@@ -88,7 +88,7 @@
     if (!raw || /^online radio$/i.test(raw)) return null;
     // pre-recorded show files come through as file names - tidy them into "Show / with Presenter"
     if (/\.(mp3|wav|m4a|aac|flac|ogg)\b/i.test(raw)) {
-      let t = raw.replace(/\.(mp3|wav|m4a|aac|flac|ogg)\b.*$/i, "")
+      let t = raw.replace(/^[\s-]+/, "").replace(/\.(mp3|wav|m4a|aac|flac|ogg)\b.*$/i, "")
                  .replace(/\s+on\s+soul\s*food\s*gospel(\s*radio)?/i, "")
                  .replace(/\b\d{1,2}[-.\/]\d{1,2}[-.\/]\d{2,4}\b/g, "")
                  .replace(/[\s_-]+\d{1,2}$/, "").replace(/_/g, " ").replace(/\s{2,}/g, " ").trim();
@@ -122,6 +122,15 @@
     } catch (e) { return null; }
   }
 
+  // shrink long titles to fit before falling back to "..."
+  function fit() {
+    elT.style.fontSize = "";
+    let fs = parseFloat(getComputedStyle(elT).fontSize), min = fs * 0.62;
+    while (elT.scrollWidth > elT.clientWidth + 1 && fs > min) { fs -= 1; elT.style.fontSize = fs + "px"; }
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  addEventListener("resize", fit);
+
   async function show(song) {
     card.classList.remove("in");
     await new Promise(r => setTimeout(r, current ? 750 : 50));
@@ -131,7 +140,7 @@
     const url = song.show ? null : await cover(song);
     if (url) { artImg.src = url; art.classList.remove("logo"); }
     else { artImg.src = HEART; art.classList.add("logo"); }
-    void card.offsetWidth;
+    fit();
     card.classList.add("in");
   }
 
@@ -147,7 +156,7 @@
     } catch (e) { /* server unreachable: keep showing the last song */ }
   }
   poll();
-  setInterval(poll, 5000);
+  setInterval(function () { poll(); fit(); }, 5000);
 }
 </script>
 </body>
