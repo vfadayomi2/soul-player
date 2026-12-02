@@ -58,7 +58,7 @@
         <path fill="#fafcff" d="M0 20 Q0 6 14 8 Q22 0 36 6 Q48 -1 62 7 Q76 1 90 8 Q104 0 118 7 Q132 2 146 8 Q160 0 174 6 Q188 2 202 8 Q216 -1 230 7 Q244 2 258 8 Q272 0 286 6 Q300 1 314 8 Q328 0 342 7 Q356 2 370 8 Q384 -1 398 6 Q412 2 426 8 Q440 0 454 7 Q468 1 482 8 Q496 0 510 6 Q524 2 538 8 Q552 0 566 7 Q580 2 600 8 L600 20 Z"/></svg></div>
     <div class="art logo" id="art"><img id="artImg" alt=""></div>
     <div class="body">
-      <div class="tag"><span class="eq"><i></i><i></i><i></i><i></i></span>Now playing on Soul Food Gospel</div>
+      <div class="tag"><span class="eq"><i></i><i></i><i></i><i></i></span><span id="tagText">Now playing on Soul Food Gospel</span></div>
       <div class="title" id="title"></div>
       <div class="artist" id="artist"></div>
       <div class="shine"></div>
@@ -84,8 +84,19 @@
                       .replace(/\s*-\s*(single|ep)\s*$/i, "").replace(/\s{2,}/g, " ").trim();
 
   function parse(raw) {
-    raw = (raw || "").trim();
+    raw = (raw || "").trim().replace(/\s*-\s*$/, "").trim();
     if (!raw || /^online radio$/i.test(raw)) return null;
+    // pre-recorded show files come through as file names - tidy them into "Show / with Presenter"
+    if (/\.(mp3|wav|m4a|aac|flac|ogg)\b/i.test(raw)) {
+      let t = raw.replace(/\.(mp3|wav|m4a|aac|flac|ogg)\b.*$/i, "")
+                 .replace(/\s+on\s+soul\s*food\s*gospel(\s*radio)?/i, "")
+                 .replace(/\b\d{1,2}[-.\/]\d{1,2}[-.\/]\d{2,4}\b/g, "")
+                 .replace(/[\s_-]+\d{1,2}$/, "").replace(/_/g, " ").replace(/\s{2,}/g, " ").trim();
+      let host = "";
+      const w = t.search(/\swith\s/i);
+      if (w > 0) { host = t.slice(w + 1).trim(); t = t.slice(0, w).trim(); }
+      return { title: t.replace(/[\s,-]+$/, ""), artist: host, show: true };
+    }
     let artist = "", title = raw;
     if (raw.startsWith("- ")) title = raw.slice(2);
     else { const i = raw.indexOf(" - "); if (i > 0) { artist = raw.slice(0, i); title = raw.slice(i + 3); } }
@@ -114,9 +125,10 @@
   async function show(song) {
     card.classList.remove("in");
     await new Promise(r => setTimeout(r, current ? 750 : 50));
+    document.getElementById("tagText").textContent = song.show ? "On air now on Soul Food Gospel" : "Now playing on Soul Food Gospel";
     elT.textContent = song.title;
     elA.textContent = song.artist || "Soul Food Gospel Radio";
-    const url = await cover(song);
+    const url = song.show ? null : await cover(song);
     if (url) { artImg.src = url; art.classList.remove("logo"); }
     else { artImg.src = HEART; art.classList.add("logo"); }
     void card.offsetWidth;
