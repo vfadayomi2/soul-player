@@ -9,7 +9,7 @@
 
   var me = document.currentScript;
   var MSG = (me && me.getAttribute('data-msg')) || 'Wishing You a Merry Christmas and a Great Start to 2027';
-  var BAR = 34;
+  var BAR = 34, SAFE = 'env(safe-area-inset-top, 0px)', TOP = 'calc(' + SAFE + ' + ' + BAR + 'px)';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var GOLD = '#E2B649', RED = '#76191A';
 
@@ -23,7 +23,7 @@
       '#sfgx-lights svg{width:100%;height:100%;display:block;overflow:visible}' +
       '.sfgx-b{animation:sfgxTw 2.4s ease-in-out infinite}' +
       '@keyframes sfgxTw{0%,100%{opacity:1}50%{opacity:.35}}' +
-      '#sfgx-bar{position:fixed;top:0;left:0;right:0;height:' + BAR + 'px;z-index:2147483002;overflow:hidden;' +
+      '#sfgx-bar{position:fixed;top:0;left:0;right:0;height:' + TOP + ';padding-top:' + SAFE + ';box-sizing:border-box;z-index:2147483002;overflow:hidden;' +
       'background:linear-gradient(180deg,#8a1e20,' + RED + ');border-bottom:2px solid ' + GOLD + ';box-shadow:0 2px 10px rgba(0,0,0,.35)}' +
       '#sfgx-track{display:flex;width:max-content;height:100%;align-items:center;animation:sfgxScroll var(--sfgx-dur,40s) linear infinite;will-change:transform}' +
       '#sfgx-track span{display:inline-flex;align-items:center;gap:22px;padding-right:22px;white-space:nowrap;color:#fff;' +
@@ -31,10 +31,11 @@
       '#sfgx-track b{color:' + GOLD + ';font-weight:800}' +
       '#sfgx-track svg{width:15px;height:14px;flex:none}' +
       '@keyframes sfgxScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}' +
-      '#sfgx-lights{top:' + BAR + 'px !important}' +
-      'html.sfgx-push body{padding-top:' + BAR + 'px !important}' +
-      'html.sfgx-push #header,html.sfgx-push header.header{top:' + BAR + 'px !important}' +
-      '@media (max-width:600px){#sfgx-track span{font-size:13px;gap:16px;padding-right:16px}}' +
+      '#sfgx-lights{top:' + TOP + ' !important}' +
+      'html.sfgx-push body{padding-top:' + TOP + ' !important}' +
+      'html.sfgx-push #header,html.sfgx-push header.header{top:' + TOP + ' !important}' +
+      '@media (max-width:600px){#sfgx-track span{font-size:13px;gap:16px;padding-right:16px}' +
+        'html.sfgx-push body{padding-top:calc(' + SAFE + ' + ' + (BAR + 26) + 'px) !important}}' +
       '@media (prefers-reduced-motion: reduce){#sfgx-track{animation:none}}' +
       '@media (prefers-reduced-motion: reduce){.sfgx-b{animation:none}}';
     document.head.appendChild(css);
