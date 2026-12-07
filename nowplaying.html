@@ -153,10 +153,21 @@
       const song = s && parse(s.title || (s.artist ? s.artist + " - " + (s.title || "") : ""));
       const key = song ? song.artist + "|" + song.title : "";
       if (song && key !== (current && current.key)) { await show(song); current = { ...song, key }; }
-    } catch (e) { /* server unreachable: keep showing the last song */ }
+      if (window.__log) window.__log("ok: " + (s && s.title));
+    } catch (e) { if (window.__log) window.__log("ERROR " + e); /* server unreachable: keep showing the last song */ }
   }
-  poll();
+  // show the station card straight away, then swap in the live song once the stream answers
+  show({ title: "Soul Food Gospel Radio", artist: "Live 24/7 - soulfoodgospelradio.live" }).then(function () {
+    current = { key: "__station__" };
+    poll();
+  });
   setInterval(function () { poll(); fit(); }, 5000);
+  if (q.get("debug") === "1") {
+    var dbg = document.createElement("div");
+    dbg.style.cssText = "position:absolute;left:8px;top:8px;color:#fff;background:#000a;font:14px monospace;padding:6px";
+    dbg.id = "dbg"; document.body.appendChild(dbg);
+    window.__log = function (m) { dbg.textContent = new Date().toLocaleTimeString() + " " + m; };
+  }
 }
 </script>
 </body>
