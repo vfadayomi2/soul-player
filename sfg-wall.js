@@ -11,7 +11,11 @@
    To unlock delete buttons on a device: open the Wall tab and add ?admin=1 to the URL, or
    just press a delete button and enter the key when asked. ?admin=0 forgets it again. */
 (function () {
-  var API = '/api/wall';
+  /* The player page is served by GitHub Pages (player.soulfoodgospelradio.live), which can't
+     run functions, so the Wall API is called on the Netlify site by absolute URL. When the page
+     is opened on Netlify itself, the relative path is used instead. */
+  var NETLIFY = 'https://hilarious-muffin-668098.netlify.app';
+  var API = /netlify\.app$/.test(location.hostname) ? '/api/wall' : NETLIFY + '/api/wall';
   var STORE = 'sfg_wall_key';
 
   function esc(s) {

@@ -10,7 +10,11 @@
 (function () {
   if (window.__sfgTicker) return; window.__sfgTicker = true;
 
-  var FEED = '/api/ticker';
+  /* The player page is served by GitHub Pages (player.soulfoodgospelradio.live), which can't
+     run functions, so the feed is called on the Netlify site by absolute URL. When the page is
+     opened on Netlify itself, the relative path is used instead. */
+  var NETLIFY = 'https://hilarious-muffin-668098.netlify.app';
+  var FEED = /netlify\.app$/.test(location.hostname) ? '/api/ticker' : NETLIFY + '/api/ticker';
   var REFRESH = 5 * 60 * 1000;          // re-check for new approved requests every 5 minutes
   var GOLD = '#E2B649', RED = '#76191A';
   var BAR = 34, SAFE = 'env(safe-area-inset-top, 0px)', TOP = 'calc(' + SAFE + ' + ' + BAR + 'px)';
