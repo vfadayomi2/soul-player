@@ -26,12 +26,20 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  /* "Valentine Fadayomi" -> "Valentine"; leaves a handle like "DJ Ms Elle" alone. */
+  /* "Valentine Fadayomi" -> "Valentine", but a handle or a name people are known by stays
+     whole: "DJ Ms Elle", "Daddy Ray", "Sister Grace". Getting a listener's name wrong on a
+     public bar is worse than showing one word too many, so anything that opens with one of
+     these is left exactly as the listener typed it. */
+  var KEEP_WHOLE = /^(dj|mc|sis|sister|bro|brother|pastor|elder|minister|lady|rev|deacon|evangelist|prophet|apostle|bishop|mother|mama|mum|mummy|papa|daddy|dad|auntie|aunty|aunt|uncle|big|lil|little|baby|mr|mrs|miss|ms|dr)\b/i;
+
   function firstName(name) {
     var n = String(name || '').trim();
     if (!n) return '';
-    if (/^(dj|mc|sis|sister|bro|brother|pastor|elder|minister|lady|rev)\b/i.test(n)) return n;
-    return n.split(/\s+/)[0];
+    if (KEEP_WHOLE.test(n)) return n;
+    var parts = n.split(/\s+/);
+    // "Ray H" -> "Ray": a trailing initial is dropped, anything longer is kept
+    if (parts.length === 2 && /^[A-Za-z]\.?$/.test(parts[1])) return parts[0];
+    return parts[0];
   }
 
   /* "Borehamwood Hertfordshire" is long for a bar - keep the town, drop the county. */
