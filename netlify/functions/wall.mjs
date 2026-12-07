@@ -68,7 +68,9 @@ function filterMsg(text) {
 export default async (request) => {
   if (request.method === 'OPTIONS') return json({});
 
-  const store = getStore('sfg-wall');
+  /* Strong consistency matters here: with the default (eventual) reads, two posts arriving
+     close together can each read a stale list and the second write silently loses the first. */
+  const store = getStore({ name: 'sfg-wall', consistency: 'strong' });
   const url = new URL(request.url);
 
   if (request.method === 'GET') {

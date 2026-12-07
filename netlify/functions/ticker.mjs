@@ -48,7 +48,9 @@ function clean(raw) {
 export default async (request) => {
   if (request.method === 'OPTIONS') return json({});
 
-  const store = getStore('sfg-ticker');
+  /* Strong consistency: a stale read when two requests are published together would make the
+     second write drop the first. */
+  const store = getStore({ name: 'sfg-ticker', consistency: 'strong' });
 
   if (request.method === 'GET') {
     const items = (await store.get(KEY, { type: 'json' })) || [];
