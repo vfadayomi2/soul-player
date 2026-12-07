@@ -21,7 +21,9 @@ const json = (body, status = 200) =>
     status,
     headers: {
       'content-type': 'application/json',
-      'cache-control': 'public, max-age=60',
+      // no caching: a newly approved request should reach the player on its next poll,
+      // not up to a minute later when a CDN copy expires
+      'cache-control': 'no-store',
       'access-control-allow-origin': '*',
       'access-control-allow-headers': 'content-type, x-sfg-key',
       'access-control-allow-methods': 'GET, POST, OPTIONS'
