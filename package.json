@@ -1,0 +1,8 @@
+{
+  "name": "soul-player",
+  "private": true,
+  "description": "Soul Food Gospel Radio - Soul Player PWA. The site itself is static; this file exists only so the ticker function can store approved requests.",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

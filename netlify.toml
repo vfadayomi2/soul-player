@@ -1,0 +1,18 @@
+# Soul Food Gospel Radio - Soul Player
+# Tidy paths for the two small APIs the player talks to.
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# Listener request ticker across the top of the player
+[[redirects]]
+  from = "/api/ticker"
+  to = "/.netlify/functions/ticker"
+  status = 200
+
+# Shout-out Wall (replaces the old Firebase backend)
+[[redirects]]
+  from = "/api/wall"
+  to = "/.netlify/functions/wall"
+  status = 200
